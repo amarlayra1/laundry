@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Manajemen Laundry</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #f0f2f5; /* Light gray background */
+        color: #333;
+      }
+
+      /* Navbar Styling */
+      .navbar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 1rem 0;
+      }
+      .navbar-brand {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      /* Card Styling */
+      .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s;
+        overflow: hidden;
+      }
+      .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #eee;
+        padding: 1.2rem 1.5rem;
+        font-weight: 600;
+        color: #555;
+      }
+
+      /* Form Controls */
+      .form-control,
+      .form-select {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        padding: 0.7rem 1rem;
+      }
+      .form-control:focus,
+      .form-select:focus {
+        box-shadow: 0 0 0 4px rgba(118, 75, 162, 0.1);
+        border-color: #764ba2;
+      }
+
+      /* Buttons */
+      .btn-primary {
+        background: #764ba2;
+        border: none;
+        border-radius: 10px;
+        padding: 0.7rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s;
+      }
+      .btn-primary:hover {
+        background: #5f3b87;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+      }
+      .btn-outline-primary {
+        color: #764ba2;
+        border-color: #764ba2;
+        border-radius: 0 10px 10px 0;
+      }
+      .btn-outline-primary:hover {
+        background-color: #764ba2;
+        color: white;
+      }
+
+      /* Table Styling */
+      .table thead th {
+        border-top: none;
+        border-bottom: 2px solid #f0f0f0;
+        color: #888;
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+      }
+      .table tbody tr {
+        transition: background-color 0.2s;
+      }
+      .table tbody tr:hover {
+        background-color: #f8f9fa;
+      }
+
+      /* Badges */
+      .badge {
+        padding: 0.5em 0.8em;
+        border-radius: 6px;
+        font-weight: 500;
+      }
+
+      /* Utility */
+      .list-group-item {
+        border: none;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1rem 1.25rem;
+      }
+      .modal-content {
+        border-radius: 15px;
+        border: none;
+      }
+      .modal-header {
+        background: #f8f9fa;
+        border-radius: 15px 15px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-5">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <i class="bi bi-basket2-fill me-2"></i>Laundry System Pro
+        </a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card mb-4 h-100-check">
+            <div class="card-header">
+              <i class="bi bi-cart-plus me-2 text-primary"></i> Buat Pesanan
+              Baru
+            </div>
+            <div class="card-body p-4">
+              <form id="orderForm">
+                <div class="mb-4">
+                  <label class="form-label text-muted small fw-bold"
+                    >PELANGGAN</label
+                  >
+                  <div class="input-group">
+                    <select class="form-select" id="customerSelect" required>
+                      <option value="">Pilih Pelanggan...</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#addCustomerModal"
+                      title="Tambah Pelanggan Baru"
+                    >
+                      <i class="bi bi-person-plus-fill"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label text-muted small fw-bold"
+                    >JENIS LAYANAN</label
+                  >
+                  <select class="form-select" id="serviceSelect" required>
+                    <option value="">Pilih Layanan...</option>
+                  </select>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label text-muted small fw-bold"
+                    >BERAT / JUMLAH</label
+                  >
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="qtyInput"
+                      step="0.1"
+                      placeholder="0.0"
+                      required
+                    />
+                    <span class="input-group-text bg-white text-muted"
+                      >Kg/Pcs</span
+                    >
+                  </div>
+                </div>
+
+                <input type="hidden" id="userId" value="1" />
+
+                <button type="submit" class="btn btn-primary w-100 py-3 mt-2">
+                  <i class="bi bi-save me-2"></i> Simpan Pesanan
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-tags me-2 text-primary"></i> Daftar Harga
+            </div>
+            <ul class="list-group list-group-flush" id="servicesList"></ul>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="card h-100">
+            <div
+              class="card-header d-flex justify-content-between align-items-center bg-white py-3"
+            >
+              <h5 class="mb-0 fw-bold text-secondary">Riwayat Pesanan</h5>
+              <button
+                class="btn btn-sm btn-light text-primary border"
+                onclick="loadOrdersWithAnimation()"
+              >
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="bg-light">
+                    <tr>
+                      <th class="ps-4">ID</th>
+                      <th>Pelanggan</th>
+                      <th>Tanggal</th>
+                      <th>Status</th>
+                      <th>Total Kg</th>
+                      <th>Total</th>
+                      <th class="text-end pe-4">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="addCustomerModal"
+      tabindex="-1"
+      aria-labelledby="addCustomerModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold" id="addCustomerModalLabel">
+              Tambah Pelanggan
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body pt-4">
+            <form id="customerForm">
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="customerName"
+                  placeholder="Nama"
+                  required
+                />
+                <label for="customerName">Nama Lengkap</label>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="customerPhone"
+                  placeholder="Telepon"
+                />
+                <label for="customerPhone">Nomor Telepon</label>
+              </div>
+              <div class="form-floating mb-3">
+                <textarea
+                  class="form-control"
+                  id="customerAddress"
+                  placeholder="Alamat"
+                  style="height: 100px"
+                ></textarea>
+                <label for="customerAddress">Alamat Lengkap</label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-0 pt-0 pb-4">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+              Batal
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              onclick="addCustomer()"
+            >
+              Simpan Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+      const API_URL = "http://localhost/laundry/api.php/records";
+
+      // 1. Load Data saat Halaman Dibuka
+      document.addEventListener("DOMContentLoaded", () => {
+        loadCustomers();
+        loadServices();
+        loadOrders();
+      });
+
+      // Efek visual loading manual (opsional untuk UX)
+      function loadOrdersWithAnimation() {
+        const tbody = document.getElementById("ordersTableBody");
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted">Memuat data...</p></td></tr>';
+        loadOrders();
+      }
+
+      // 2. Fungsi Mengambil Data Customers (Dropdown)
+      async function loadCustomers() {
+        try {
+          const response = await fetch(`${API_URL}/customers`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          const select = document.getElementById("customerSelect");
+          select.innerHTML = '<option value="">Pilih Pelanggan...</option>';
+          data.records.forEach((customer) => {
+            const option = document.createElement("option");
+            option.value = customer.id;
+            option.textContent = customer.name;
+            select.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Gagal load customer", error);
+        }
+      }
+
+      // 3. Fungsi Mengambil Data Services
+      let servicesData = [];
+      async function loadServices() {
+        try {
+          const response = await fetch(`${API_URL}/services`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          servicesData = data.records;
+
+          const select = document.getElementById("serviceSelect");
+          const list = document.getElementById("servicesList");
+
+          list.innerHTML = ""; // Clear list agar tidak duplikat jika dipanggil ulang
+          select.innerHTML = '<option value="">Pilih Layanan...</option>';
+
+          data.records.forEach((service) => {
+            // Isi Dropdown
+            const option = document.createElement("option");
+            option.value = service.id;
+            option.textContent = `${service.service_name}`;
+            select.appendChild(option);
+
+            // Isi List Info dengan format Rupiah yang lebih rapi
+            const li = document.createElement("li");
+            li.className =
+              "list-group-item d-flex justify-content-between align-items-center small";
+            li.innerHTML = `
+                ${service.service_name} 
+                <span class="badge bg-light text-dark border">
+                    Rp ${parseInt(service.price).toLocaleString("id-ID")} / ${
+              service.unit
+            }
+                </span>`;
+            list.appendChild(li);
+          });
+        } catch (error) {
+          console.error("Gagal load services", error);
+        }
+      }
+
+      // 4. Fungsi Mengambil Data Orders (List Table)
+      async function loadOrders() {
+        try {
+          const response = await fetch(
+            `${API_URL}/orders?join=customers&order=id,desc`
+          );
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          const tbody = document.getElementById("ordersTableBody");
+          tbody.innerHTML = "";
+
+          if (data.records && data.records.length > 0) {
+            // Ambil semua order_details untuk menghitung total
+            const detailsResponse = await fetch(`${API_URL}/order_details`);
+            if (!detailsResponse.ok) {
+              throw new Error(`HTTP error! status: ${detailsResponse.status}`);
+            }
+            const detailsData = await detailsResponse.json();
+            const detailsMap = {};
+            detailsData.records.forEach((detail) => {
+              if (!detailsMap[detail.order_id])
+                detailsMap[detail.order_id] = [];
+              detailsMap[detail.order_id].push(detail);
+            });
+
+            data.records.forEach((order) => {
+              const namaPelanggan =
+                order.customer_id && typeof order.customer_id === "object"
+                  ? `<span class="fw-medium">${order.customer_id.name}</span>`
+                  : '<span class="text-danger fst-italic">Pelanggan Terhapus</span>';
+
+              // Hitung total kg dan total pembayaran dari order_details
+              let totalKg = 0;
+              let total = 0;
+              if (detailsMap[order.id]) {
+                detailsMap[order.id].forEach((detail) => {
+                  totalKg += parseFloat(detail.qty || 0);
+                  total += parseFloat(detail.subtotal || 0);
+                });
+              }
+              const totalKgStr = `${totalKg.toFixed(1)} Kg`;
+              const totalStr = `Rp ${total.toLocaleString("id-ID")}`;
+
+              // Format tanggal agar lebih mudah dibaca (opsional, basic formatting)
+              const dateObj = new Date(order.order_date);
+              const dateStr = dateObj.toLocaleDateString("id-ID");
+
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                        <td class="ps-4 text-muted small">#${order.id}</td>
+                        <td>${namaPelanggan}</td>
+                        <td class="small text-muted">${order.order_date}</td>
+                        <td>${getStatusBadge(order.status)}</td>
+                        <td class="text-center">${totalKgStr}</td>
+                        <td class="fw-bold text-primary">${totalStr}</td>
+                        <td class="text-end pe-4">
+                            <button class="btn btn-sm btn-outline-danger border-0 rounded-circle p-2" onclick="deleteOrder(${
+                              order.id
+                            })" title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    `;
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML =
+              '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data pesanan</td></tr>';
+          }
+        } catch (error) {
+          console.error("Error loading orders:", error);
+        }
+      }
+
+      function getStatusBadge(status) {
+        let color = "secondary";
+        let icon = "";
+        let text = status;
+
+        if (status === "pending") {
+          color = "warning text-dark";
+          icon = '<i class="bi bi-hourglass-split me-1"></i>';
+          text = "Pending";
+        } else if (status === "process") {
+          color = "info text-dark";
+          icon = '<i class="bi bi-gear-wide-connected me-1"></i>';
+          text = "Proses";
+        } else if (status === "completed") {
+          color = "success";
+          icon = '<i class="bi bi-check-circle-fill me-1"></i>';
+          text = "Selesai";
+        }
+
+        return `<span class="badge bg-${color} bg-opacity-10 border border-${
+          color.split(" ")[0]
+        }">${icon} ${text}</span>`;
+      }
+
+      // 5. Fungsi Submit Order Baru
+      document
+        .getElementById("orderForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const customerId = document.getElementById("customerSelect").value;
+          const serviceId = document.getElementById("serviceSelect").value;
+          const qty = parseFloat(document.getElementById("qtyInput").value);
+          const userId = document.getElementById("userId").value;
+
+          if (!customerId || !serviceId || !qty) {
+            Swal.fire({
+              icon: "warning",
+              title: "Data Belum Lengkap",
+              text: "Mohon lengkapi semua form pesanan!",
+              confirmButtonColor: "#764ba2",
+            });
+            return;
+          }
+
+          try {
+            // Loading state
+            Swal.fire({
+              title: "Menyimpan...",
+              didOpen: () => {
+                Swal.showLoading();
+              },
+            });
+
+            // Step A: Buat Order Header
+            const orderRes = await fetch(`${API_URL}/orders`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                customer_id: customerId,
+                user_id: userId,
+                status: "pending",
+                payment_status: "unpaid",
+              }),
+            });
+            const orderId = await orderRes.json();
+
+            // Hitung Subtotal
+            const selectedService = servicesData.find((s) => s.id == serviceId);
+            const subtotal = selectedService.price * qty;
+
+            // Step B: Buat Order Details
+            await fetch(`${API_URL}/order_details`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                order_id: orderId,
+                service_id: serviceId,
+                qty: qty,
+                subtotal: subtotal,
+              }),
+            });
+
+            // Success Message
+            Swal.fire({
+              icon: "success",
+              title: "Berhasil!",
+              text: "Pesanan baru telah dibuat.",
+              timer: 2000,
+              showConfirmButton: false,
+            });
+
+            document.getElementById("orderForm").reset();
+            loadOrders();
+          } catch (error) {
+            console.error("Error:", error);
+            Swal.fire({
+              icon: "error",
+              title: "Oops...",
+              text: "Gagal membuat pesanan. Cek konsol untuk detail.",
+            });
+          }
+        });
+
+      // Fungsi Tambah Customer
+      async function addCustomer() {
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+
+        if (!name) {
+          Swal.fire({
+            icon: "warning",
+            title: "Nama Kosong",
+            text: "Nama pelanggan wajib diisi!",
+            confirmButtonColor: "#764ba2",
+          });
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/customers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: name,
+              phone: phone,
+              address: address,
+            }),
+          });
+
+          if (response.ok) {
+            Swal.fire({
+              icon: "success",
+              title: "Tersimpan!",
+              text: "Pelanggan berhasil ditambahkan",
+              timer: 1500,
+              showConfirmButton: false,
+            });
+
+            document.getElementById("customerForm").reset();
+            const modal = bootstrap.Modal.getInstance(
+              document.getElementById("addCustomerModal")
+            );
+            modal.hide();
+            loadCustomers();
+          } else {
+            throw new Error("API Response not OK");
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          Swal.fire({
+            icon: "error",
+            title: "Gagal",
+            text: "Terjadi kesalahan saat menyimpan pelanggan.",
+          });
+        }
+      }
+
+      // 6. Fungsi Hapus Order (Updated with SweetAlert)
+      function deleteOrder(id) {
+        Swal.fire({
+          title: "Hapus Pesanan?",
+          text: "Data yang dihapus tidak dapat dikembalikan!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#d33",
+          cancelButtonColor: "#3085d6",
+          confirmButtonText: "Ya, Hapus!",
+          cancelButtonText: "Batal",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            try {
+              await fetch(`${API_URL}/orders/${id}`, {
+                method: "DELETE",
+              });
+
+              Swal.fire("Terhapus!", "Data pesanan telah dihapus.", "success");
+              loadOrders();
+            } catch (error) {
+              Swal.fire(
+                "Gagal!",
+                "Terjadi kesalahan saat menghapus data.",
+                "error"
+              );
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
